@@ -1,0 +1,20 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "Static site — no build step required"
+  artifacts:
+    baseDirectory: .
+    files:
+      - '**/*'
+  cache:
+    paths: []
+# Backend (add after AWS account is ready, via Amplify Gen 2):
+#   npm create amplify@latest
+# Then define in amplify/ :
+#   - auth/resource.ts  -> Amplify Auth (Cognito), email sign-in + guest demo group
+#   - data/resource.ts  -> Amplify Data models: Shift, SwapRequest
+#                          with owner + manager-group authorization rules
+#   - functions/        -> approval notifications via SES/SNS
+# Keep the guest demo working without sign-in for judges.

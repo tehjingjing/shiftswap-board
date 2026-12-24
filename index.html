@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShiftSwap Board — Papan Tukar Syif</title>
+<meta name="description" content="A bilingual shift-swap and leave-coverage board for Malaysian SMEs. Demo with synthetic data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⇄</div>
+    <div>
+      <strong>ShiftSwap Board</strong>
+      <span data-i18n="tagline">Shift swaps &amp; leave cover for Malaysian SMEs</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="langToggle" class="btn ghost" type="button" aria-label="Switch language / Tukar bahasa">BM</button>
+    <button id="resetBtn" class="btn ghost" type="button" data-i18n="reset">Reset demo</button>
+  </div>
+</header>
+
+<div class="demo-banner" role="note">
+  <strong data-i18n="demoTitle">Guest demo — no sign-up needed.</strong>
+  <span data-i18n="demoText">All people, shifts and businesses below are synthetic demo data. Changes are saved only in this browser.</span>
+</div>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">Workplace efficiency · Malaysia</p>
+      <h1 data-i18n="heroTitle">Cover the shift, not the group chat.</h1>
+      <p class="lede" data-i18n="heroText">Post a shift you cannot work, offer to cover a teammate, and let a manager approve in one tap — in Bahasa Melayu or English, from any phone.</p>
+      <div class="hero-actions">
+        <button class="btn primary" id="addShiftBtn" type="button" data-i18n="postShift">+ Post a shift</button>
+        <a class="btn secondary" href="#board" data-i18n="browseBoard">Browse the board</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="Demo business">
+      <p class="hero-card-label" data-i18n="demoBusiness">Demo business</p>
+      <h2>Kopi &amp; Roti Café — Shah Alam</h2>
+      <p data-i18n="demoBusinessText">14 staff · 2 outlets · café, kitchen &amp; delivery shifts</p>
+      <label class="field">
+        <span data-i18n="actingAs">You are acting as</span>
+        <select id="currentUser"></select>
+      </label>
+      <label class="field">
+        <span data-i18n="viewMode">View</span>
+        <select id="viewMode">
+          <option value="employee" data-i18n="employeeView">Employee</option>
+          <option value="manager" data-i18n="managerView">Manager (approvals)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><strong id="statShifts">–</strong><span data-i18n="statShifts">Shifts this week</span></div>
+    <div class="stat warn"><strong id="statOpen">–</strong><span data-i18n="statOpen">Still need cover</span></div>
+    <div class="stat"><strong id="statPending">–</strong><span data-i18n="statPending">Pending approvals</span></div>
+    <div class="stat good"><strong id="statCoverage">–</strong><span data-i18n="statCoverage">Coverage rate</span></div>
+  </section>
+
+  <section class="panel" id="approvalsPanel" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="approvalsTitle">Manager approval queue</h2>
+      <span class="pill" id="approvalCount"></span>
+    </div>
+    <div id="approvalsList" class="approval-list"></div>
+  </section>
+
+  <section class="panel" id="board">
+    <div class="panel-head">
+      <h2 data-i18n="boardTitle">Shift board</h2>
+      <button class="btn secondary small" id="exportBtn" type="button" data-i18n="exportCsv">Export CSV</button>
+    </div>
+    <div class="filters">
+      <label class="field grow">
+        <span data-i18n="search">Search name, role or note</span>
+        <input id="searchInput" type="search" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="department">Department</span>
+        <select id="deptFilter">
+          <option value="all" data-i18n="allDepartments">All departments</option>
+          <option value="Café">Café</option>
+          <option value="Kitchen">Kitchen / Dapur</option>
+          <option value="Delivery">Delivery / Penghantaran</option>
+          <option value="Retail">Retail / Runcit</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="status">Status</span>
+        <select id="statusFilter">
+          <option value="all" data-i18n="allStatuses">All statuses</option>
+          <option value="open" data-i18n="statusOpen">Needs cover</option>
+          <option value="swap_requested" data-i18n="statusSwap">Swap requested</option>
+          <option value="covered" data-i18n="statusCovered">Covered</option>
+          <option value="approved" data-i18n="statusApproved">Swap approved</option>
+        </select>
+      </label>
+    </div>
+    <div id="shiftGrid" class="shift-grid"></div>
+    <p id="emptyState" class="empty" hidden data-i18n="empty">No shifts match your filters.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2 data-i18n="myRequests">Requests &amp; activity</h2></div>
+    <div id="requestList" class="request-list"></div>
+  </section>
+
+  <section class="how">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <ol>
+      <li><strong data-i18n="how1t">Post</strong><span data-i18n="how1"> — an employee posts a shift they cannot work, with the reason.</span></li>
+      <li><strong data-i18n="how2t">Offer</strong><span data-i18n="how2"> — a teammate offers to cover, or requests a swap.</span></li>
+      <li><strong data-i18n="how3t">Approve</strong><span data-i18n="how3"> — the manager approves or declines; everyone sees the final roster.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer">ShiftSwap Board — built for the AWS Amplify Your Ideas hackathon. Synthetic demo data only; no real personal data is collected.</p>
+</footer>
+
+<dialog id="shiftDialog">
+  <form id="shiftForm" method="dialog">
+    <h2 data-i18n="postShiftTitle">Post a shift needing cover</h2>
+    <label class="field"><span data-i18n="employee">Employee</span><select id="fEmployee" required></select></label>
+    <label class="field"><span data-i18n="role">Role</span><input id="fRole" required maxlength="60" placeholder="Barista"></label>
+    <label class="field"><span data-i18n="department">Department</span>
+      <select id="fDept"><option>Café</option><option>Kitchen</option><option>Delivery</option><option>Retail</option></select>
+    </label>
+    <div class="row">
+      <label class="field grow"><span data-i18n="date">Date</span><input id="fDate" type="date" required></label>
+      <label class="field"><span data-i18n="start">Start</span><input id="fStart" type="time" required value="09:00"></label>
+      <label class="field"><span data-i18n="end">End</span><input id="fEnd" type="time" required value="17:00"></label>
+    </div>
+    <label class="field"><span data-i18n="location">Location</span><input id="fLocation" maxlength="60" value="Shah Alam outlet"></label>
+    <label class="field"><span data-i18n="reason">Reason / note</span><textarea id="fNote" rows="2" maxlength="160"></textarea></label>
+    <label class="check"><input id="fUrgent" type="checkbox"> <span data-i18n="urgent">Urgent — within 48 hours</span></label>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" id="cancelShift" data-i18n="cancel">Cancel</button>
+      <button class="btn primary" type="submit" data-i18n="publish">Publish to board</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
