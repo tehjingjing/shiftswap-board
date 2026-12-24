@@ -3,21 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShiftSwap Board — Papan Tukar Syif</title>
-<meta name="description" content="A bilingual shift-swap and leave-coverage board for Malaysian SMEs. Demo with synthetic data.">
+<title>ShiftSwap Board — Papan Tukar Syif · 换班板</title>
+<meta name="description" content="A trilingual (Bahasa Melayu / English / 简体中文) shift-swap and leave-coverage board for Malaysian SMEs, with conflict detection and roster export. Demo with synthetic data.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="logo" aria-hidden="true">⇄</div>
+    <div class="logo" aria-hidden="true"><span></span><span></span></div>
     <div>
       <strong>ShiftSwap Board</strong>
       <span data-i18n="tagline">Shift swaps &amp; leave cover for Malaysian SMEs</span>
     </div>
   </div>
   <div class="top-actions">
-    <button id="langToggle" class="btn ghost" type="button" aria-label="Switch language / Tukar bahasa">BM</button>
+    <div class="lang-switch" role="group" aria-label="Language / Bahasa / 语言">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="bm">BM</button>
+      <button type="button" data-lang="zh">中文</button>
+    </div>
     <button id="resetBtn" class="btn ghost" type="button" data-i18n="reset">Reset demo</button>
   </div>
 </header>
@@ -29,19 +33,29 @@
 
 <main>
   <section class="hero">
-    <div>
+    <div class="hero-copy">
       <p class="eyebrow" data-i18n="eyebrow">Workplace efficiency · Malaysia</p>
       <h1 data-i18n="heroTitle">Cover the shift, not the group chat.</h1>
-      <p class="lede" data-i18n="heroText">Post a shift you cannot work, offer to cover a teammate, and let a manager approve in one tap — in Bahasa Melayu or English, from any phone.</p>
+      <p class="lede" data-i18n="heroText">Post a shift you cannot work, offer to cover a teammate, and let a manager approve in one tap — in Bahasa Melayu, English or Chinese, from any phone.</p>
       <div class="hero-actions">
-        <button class="btn primary" id="addShiftBtn" type="button" data-i18n="postShift">+ Post a shift</button>
+        <button class="btn primary" id="addShiftBtn" type="button" data-i18n="postShift">Post a shift</button>
         <a class="btn secondary" href="#board" data-i18n="browseBoard">Browse the board</a>
       </div>
+      <ul class="hero-points">
+        <li data-i18n="point1">Conflict checks stop double-covering before it happens</li>
+        <li data-i18n="point2">Overtime warnings when a week runs past 48 hours</li>
+        <li data-i18n="point3">One-tap roster export for payroll and the noticeboard</li>
+      </ul>
     </div>
-    <div class="hero-card" aria-label="Demo business">
+    <aside class="hero-card" aria-label="Demo business">
       <p class="hero-card-label" data-i18n="demoBusiness">Demo business</p>
-      <h2>Kopi &amp; Roti Café — Shah Alam</h2>
-      <p data-i18n="demoBusinessText">14 staff · 2 outlets · café, kitchen &amp; delivery shifts</p>
+      <h2>Kopi &amp; Roti Café</h2>
+      <p class="hero-card-sub" data-i18n="demoBusinessText">Shah Alam · 14 staff · 2 outlets</p>
+      <dl class="hero-facts">
+        <div><dt data-i18n="factOutlets">Outlets</dt><dd>Shah Alam · Subang</dd></div>
+        <div><dt data-i18n="factDepts">Departments</dt><dd data-i18n="factDeptsVal">Café, kitchen, delivery, retail</dd></div>
+        <div><dt data-i18n="factLangs">Languages</dt><dd>BM · EN · 中文</dd></div>
+      </dl>
       <label class="field">
         <span data-i18n="actingAs">You are acting as</span>
         <select id="currentUser"></select>
@@ -53,7 +67,7 @@
           <option value="manager" data-i18n="managerView">Manager (approvals)</option>
         </select>
       </label>
-    </div>
+    </aside>
   </section>
 
   <section class="stats" aria-label="Summary">
@@ -74,7 +88,10 @@
   <section class="panel" id="board">
     <div class="panel-head">
       <h2 data-i18n="boardTitle">Shift board</h2>
-      <button class="btn secondary small" id="exportBtn" type="button" data-i18n="exportCsv">Export CSV</button>
+      <div class="panel-actions">
+        <button class="btn secondary small" id="exportBtn" type="button" data-i18n="exportCsv">Export roster (CSV)</button>
+        <button class="btn secondary small" id="printBtn" type="button" data-i18n="printRoster">Print roster</button>
+      </div>
     </div>
     <div class="filters">
       <label class="field grow">
@@ -86,9 +103,9 @@
         <select id="deptFilter">
           <option value="all" data-i18n="allDepartments">All departments</option>
           <option value="Café">Café</option>
-          <option value="Kitchen">Kitchen / Dapur</option>
-          <option value="Delivery">Delivery / Penghantaran</option>
-          <option value="Retail">Retail / Runcit</option>
+          <option value="Kitchen">Kitchen</option>
+          <option value="Delivery">Delivery</option>
+          <option value="Retail">Retail</option>
         </select>
       </label>
       <label class="field">
@@ -114,9 +131,9 @@
   <section class="how">
     <h2 data-i18n="howTitle">How it works</h2>
     <ol>
-      <li><strong data-i18n="how1t">Post</strong><span data-i18n="how1"> — an employee posts a shift they cannot work, with the reason.</span></li>
-      <li><strong data-i18n="how2t">Offer</strong><span data-i18n="how2"> — a teammate offers to cover, or requests a swap.</span></li>
-      <li><strong data-i18n="how3t">Approve</strong><span data-i18n="how3"> — the manager approves or declines; everyone sees the final roster.</span></li>
+      <li><span class="step-no">01</span><div><strong data-i18n="how1t">Post</strong><span data-i18n="how1"> — an employee posts a shift they cannot work, with the reason.</span></div></li>
+      <li><span class="step-no">02</span><div><strong data-i18n="how2t">Offer</strong><span data-i18n="how2"> — a teammate offers to cover, or requests a swap. Overlaps and overtime are flagged instantly.</span></div></li>
+      <li><span class="step-no">03</span><div><strong data-i18n="how3t">Approve</strong><span data-i18n="how3"> — the manager approves or declines; everyone sees the final roster, ready to export.</span></div></li>
     </ol>
   </section>
 </main>

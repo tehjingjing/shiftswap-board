@@ -1,6 +1,6 @@
-# ShiftSwap Board — Papan Tukar Syif
+# ShiftSwap Board — Papan Tukar Syif · 换班板
 
-A bilingual (Bahasa Melayu / English) shift-swap and leave-coverage board for
+A trilingual (Bahasa Melayu / English / 简体中文) shift-swap and leave-coverage board for
 Malaysian small and medium enterprises (SMEs) — cafés, retail outlets, clinics,
 and small warehouses where rosters still live in WhatsApp group chats.
 
@@ -8,8 +8,8 @@ Built for the **AWS Amplify Your Ideas** hackathon
 (category: `#workplace-efficiency`, deadline 15 January 2027, 11:59 PM PST).
 Original, previously unpublished work.
 
-**Live demo:** _[PLACEHOLDER — Amplify URL after deployment]_
-**Repository:** _[PLACEHOLDER — GitHub URL after publishing]_
+**Live demo:** https://main.d276r1xvzwp95d.amplifyapp.com/
+**Repository:** https://github.com/tehjingjing/shiftswap-board
 
 > Guest demo: no sign-up needed. All people, shifts, and the demo business
 > ("Kopi & Roti Café — Shah Alam") are synthetic. Changes persist only in the
@@ -29,6 +29,7 @@ ShiftSwap Board gives a small team one shared board:
 1. **Post** — an employee posts a shift they cannot work, with date, time,
    location, and reason. Urgent shifts (within 48 hours) are highlighted.
 2. **Offer** — teammates offer to cover outright, or request a swap.
+   Overlapping offers are blocked and overtime risks flagged instantly.
 3. **Approve** — the manager sees a single approval queue and approves or
    declines; the board and coverage stats update immediately for everyone.
 
@@ -37,16 +38,22 @@ ShiftSwap Board gives a small team one shared board:
 - Shift board with search, department and status filters
 - Coverage dashboard: shifts this week, still needing cover, pending
   approvals, coverage rate
-- Offer-to-cover and request-swap flows, with duplicate-request and
-  own-shift guards
+- Offer-to-cover and request-swap flows, with duplicate-request, own-shift
+  and **double-cover conflict** guards (an offer overlapping a shift you
+  already cover is blocked, in the board and again at manager approval)
+- **Overtime warnings**: offers pushing someone past 48 hours/week or a
+  12-hour day are flagged for the manager before approval
 - Manager approval queue (approve/decline; competing pending requests for a
   resolved shift are closed automatically)
 - Post-a-shift form with urgent flag
-- Full BM/EN interface toggle, persisted per browser; dates localised
-  (`ms-MY` / `en-MY`)
+- Full BM/EN/中文 interface (98 strings × 3 languages), persisted per
+  browser; dates localised (`ms-MY` / `en-MY` / `zh-CN`)
 - "Acting as" demo user switcher so judges can try employee and manager
   flows without an account
-- CSV export of the board for payroll/roster records
+- Final-roster export: CSV (who actually works each shift after approvals,
+  with hours) for payroll, plus a print-clean roster sheet for the
+  noticeboard
+- State persists in `localStorage` across visits; reset restores seed data
 - Mobile-first responsive layout, no external requests, zero dependencies
 - Demo reset button restoring the synthetic seed data
 
@@ -120,15 +127,23 @@ after judging if the project is not continued.
 
 ## AWS Agent Toolkit — Amplify skill usage notes
 
-_[TO BE COMPLETED WITH REAL PROOF DURING DEPLOYMENT — do not fabricate.]_
+Status as of 2026-12-24: **installed and used to deploy.**
+On Teh's Mac, after `aws login` to the AWS project (New Project, Free plan),
+`aws agent-toolkit add-skill --skill-name aws-amplify --region us-east-1`
+reported `aws-amplify` already installed (v3) for Kiro, Claude Code, Cursor
+and universal agents, verified by `aws agent-toolkit list-installed-skills`.
+Kiro, using the aws-amplify skill, then deployed this app to Amplify Hosting
+in `ap-south-1` (free tier): https://main.d276r1xvzwp95d.amplifyapp.com/
+(Earlier genuine attempt from Muse's VM failed due to egress proxy; log in
+`agent-toolkit-proof/attempt-log-2026-12-24.md`.)
 
-- [ ] Install the AWS Agent Toolkit and the Amplify skill; record date,
-      version, and environment: _[placeholder]_
-- [ ] Screenshot/log of the Amplify skill being invoked: _[placeholder]_
-- [ ] What the skill generated or changed (e.g. backend resources, deploy
-      config): _[placeholder]_
-- [ ] Link to proof artifacts included in the hackathon submission:
-      _[placeholder]_
+- [x] Install the AWS Agent Toolkit and the Amplify skill — 2026-12-24,
+      aws-amplify v3, Teh's Mac (Kiro)
+- [ ] Redacted screenshot/log of list-installed-skills for submission
+      (no account ID): _[Teh to capture]_
+- [x] What the skill did: deployed Amplify Hosting preview/live site in
+      ap-south-1, free tier
+- [ ] Link to proof artifacts in hackathon submission: _[at submission]_
 
 ## Roadmap
 
@@ -140,4 +155,4 @@ _[TO BE COMPLETED WITH REAL PROOF DURING DEPLOYMENT — do not fabricate.]_
 
 ## Licence
 
-_[PLACEHOLDER — choose a licence before publishing the repository.]_
+MIT — see `LICENSE`. Repository: https://github.com/tehjingjing/shiftswap-board
